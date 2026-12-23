@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IBPC International Ltd - El-Praise</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;text-align:center;background:#fff8e7;padding:20px;margin:0}
+h1{color:#b30000}
+.card{background:white;padding:15px;margin:10px auto;max-width:500px;border-radius:12px;box-shadow:0 0 10px #ddd}
+input,textarea{padding:12px;width:90%;margin:5px;border-radius:8px;border:1px solid #ccc}
+button{padding:12px 25px;background:#b30000;color:white;border:none;border-radius:8px;font-size:16px}
+</style>
+</head>
+<body>
+<h1>The Lord Bless You</h1>
+<h3>IBPC International Ltd - El-Praise, Voice of Praise</h3>
+<p>With God all things are possible.<br>Enquiry: 07085923734, 08102312925</p>
+
+<h2>Our Songs</h2>
+<div id="songs">Loading songs...</div>
+
+<h2>Join As Fan</h2>
+<div class="card">
+<input id="name" placeholder="Your Name">
+<input id="phone" placeholder="Your Phone">
+<br><button onclick="joinFan()">Join Now</button>
+<p id="msg"></p>
+</div>
+
+<h2>Prayer Request</h2>
+<div class="card">
+<input id="pname" placeholder="Your Name">
+<textarea id="pmsg" placeholder="Your Prayer Request"></textarea>
+<br><button onclick="sendPrayer()">Send Prayer</button>
+<p id="pmsg2"></p>
+</div>
+
+<script>
+const SUPABASE_URL = "https://reqqpwyvtcojwgjrfkpr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_y6dYKz77XCcv0OJUtN-raA_0YfTk64Y";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function loadSongs(){
+  const {data, error} = await supabaseClient.from('songs').select('*').order('id');
+  if(error){ document.getElementById('songs').innerText = 'Songs coming soon'; return; }
+  document.getElementById('songs').innerHTML = data.map(s=>`<div class="card"><b>${s.title}</b><br>${s.bible_verse||''}</div>`).join('');
+}
+async function joinFan(){
+  const name=document.getElementById('name').value;
+  const phone=document.getElementById('phone').value;
+  if(!name){ alert('Please enter your name'); return; }
+  const {error} = await supabaseClient.from('fans').insert([{name, phone}]);
+  document.getElementById('msg').innerText = error ? 'Error: '+error.message : 'Welcome! God bless you '+name+' - You are now a fan of El-Praise!';
+}
+async function sendPrayer(){
+  const name=document.getElementById('pname').value;
+  const message=document.getElementById('pmsg').value;
+  const {error} = await supabaseClient.from('messages').insert([{name, message}]);
+  document.getElementById('pmsg2').innerText = error ? 'Error: '+error.message : 'Prayer received. God bless you!';
+}
+loadSongs();
+</script>
+</body>
+</html>
